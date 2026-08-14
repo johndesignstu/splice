@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Splice — 生成クリップの繋ぎ台</title>
+<title>Splice — stitching bench for AI-generated video clips</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@300;400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -33,6 +33,10 @@
     letter-spacing:.06em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .status.busy{color:var(--a)}
   .status.err{color:#e07070}
+  .langsw{align-self:center;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+    padding:3px 10px;border:1px solid var(--bench-line);color:var(--paper-dim);
+    background:transparent;border-radius:2px;cursor:pointer}
+  .langsw:hover{color:var(--paper);border-color:var(--paper-dim)}
   .prog{height:2px;background:var(--bench-line);position:relative;overflow:hidden}
   .prog .bar{position:absolute;inset:0 auto 0 0;width:0%;background:var(--a);transition:width .18s linear}
   .prog.idle .bar{width:0%}
@@ -221,58 +225,59 @@
 <header>
   <div class="hrow">
     <div class="wordmark">Spl<span>i</span>ce</div>
-    <div class="ver">v6</div>
-    <div class="tagline">連結 / 境界トリム / 橋フレーム書き出し</div>
-    <div class="status" id="status">待機中</div>
+    <div class="ver">v7</div>
+    <div class="tagline" data-i18n="tagline"></div>
+    <button class="langsw" id="langsw">日本語</button>
+    <div class="status" id="status"></div>
   </div>
   <div class="prog idle" id="prog"><div class="bar"></div></div>
 </header>
 
 <main>
-  <span class="eyebrow">01 — クリップを読み込む</span>
+  <span class="eyebrow" data-i18n="s01"></span>
   <div class="intake" id="intake">
-    <p>mp4 をまとめて選択、またはここにドロップ。<br>選んだ順に並びます（あとで入れ替えられます）。</p>
+    <p data-i18n-html="intake"></p>
     <label>
       <input type="file" id="picker" accept="video/mp4,video/*" multiple>
-      <button class="primary" onclick="document.getElementById('picker').click()">ファイルを選ぶ</button>
+      <button class="primary" data-i18n="pick" onclick="document.getElementById('picker').click()"></button>
     </label>
   </div>
 
   <div id="railWrap" style="display:none">
-    <span class="eyebrow">02 — 並び順（サムネで元動画を再生）</span>
+    <span class="eyebrow" data-i18n="s02"></span>
     <div class="rail" id="rail"></div>
   </div>
 
   <div id="clipsWrap" style="display:none">
-    <span class="eyebrow">03 — クリップごとの先頭と末尾</span>
+    <span class="eyebrow" data-i18n="s03"></span>
     <div id="clipPanels"></div>
   </div>
 
   <div id="junWrap" style="display:none">
-    <span class="eyebrow">04 — 繋ぎ目（この順で連結されます）</span>
+    <span class="eyebrow" data-i18n="s04"></span>
     <div id="junctions"></div>
   </div>
 
   <div id="pairWrap" style="display:none">
-    <span class="eyebrow">05 — 自由に見比べる</span>
+    <span class="eyebrow" data-i18n="s05"></span>
     <div class="picker">
-      <div class="fld a"><span>A 側</span>
+      <div class="fld a"><span data-i18n="sideA"></span>
         <div class="row"><select id="selAClip"></select><select id="selAEnd">
-          <option value="tail">末尾</option><option value="head">先頭</option></select></div>
+          <option value="tail" data-i18n="tail"></option><option value="head" data-i18n="head"></option></select></div>
       </div>
-      <div class="fld b"><span>B 側</span>
+      <div class="fld b"><span data-i18n="sideB"></span>
         <div class="row"><select id="selBClip"></select><select id="selBEnd">
-          <option value="head">先頭</option><option value="tail">末尾</option></select></div>
+          <option value="head" data-i18n="head"></option><option value="tail" data-i18n="tail"></option></select></div>
       </div>
-      <button id="btnPair" class="primary">この2つを見比べる</button>
+      <button id="btnPair" class="primary" data-i18n="compare"></button>
     </div>
-    <div class="note">連結の順序とは無関係に、任意の2クリップの端どうしを並べて確認できます。橋 PNG もここから書き出せます。</div>
+    <div class="note" data-i18n="pairNote"></div>
   </div>
 
-  <div class="empty" id="empty">まだ何も読み込まれていません。</div>
+  <div class="empty" id="empty" data-i18n="empty"></div>
 
   <details class="console">
-    <summary>ffmpeg ログ</summary>
+    <summary data-i18n="logTitle"></summary>
     <pre id="log"></pre>
   </details>
 </main>
@@ -280,10 +285,10 @@
 <div class="dock">
   <div class="sum" id="sum">—</div>
   <div class="right">
-    <label class="opt" title="PNG を tv レンジ→フルレンジに伸ばして書き出します。通常は不要。">
-      <input type="checkbox" id="fullrange"> PNG をフルレンジで書き出す
+    <label class="opt" data-i18n-title="frTitle">
+      <input type="checkbox" id="fullrange"> <span data-i18n="frLabel"></span>
     </label>
-    <button id="btnExport" class="primary" disabled>連結して確認する</button>
+    <button id="btnExport" class="primary" data-i18n="exportBtn" disabled></button>
   </div>
 </div>
 
@@ -291,11 +296,11 @@
 <div class="modal" id="viewer" hidden>
   <div class="mbar">
     <div class="mtitle" id="vSide">A</div>
-    <div class="chip keep" id="vChip">KEEP</div>
+    <div class="chip keep" id="vChip"></div>
     <div class="mmeta" id="vMeta">—</div>
     <div class="mright">
-      <button class="tiny" id="vZoom">全体表示</button>
-      <button id="vClose">閉じる</button>
+      <button class="tiny" id="vZoom"></button>
+      <button id="vClose" data-i18n="close"></button>
     </div>
   </div>
   <div class="stage" id="vStage">
@@ -306,22 +311,22 @@
   </div>
   <div class="mctl">
     <div class="grp">
-      <button id="vPrev" class="tiny">← 前のコマ</button>
-      <button id="vNext" class="tiny">次のコマ →</button>
+      <button id="vPrev" class="tiny" data-i18n="prevF"></button>
+      <button id="vNext" class="tiny" data-i18n="nextF"></button>
     </div>
     <div class="sep"></div>
     <div class="grp">
-      <button id="vFlip">A ⇄ B を見比べる</button>
-      <button id="vAuto" class="tiny">自動フリップ</button>
+      <button id="vFlip" data-i18n="flip"></button>
+      <button id="vAuto" class="tiny" data-i18n="auto"></button>
     </div>
     <div class="sep"></div>
-    <div class="grp"><button id="vSet">このコマを境界にする</button></div>
+    <div class="grp"><button id="vSet" data-i18n="setB"></button></div>
     <div class="sep"></div>
     <div class="grp">
-      <button id="vPng" class="primary">このコマを PNG 書き出し</button>
-      <button id="vBridge">前後両端の PNG を書き出し</button>
+      <button id="vPng" class="primary" data-i18n="pngOne"></button>
+      <button id="vBridge" data-i18n="pngBoth"></button>
     </div>
-    <div class="keys">← → コマ送り（範囲外は自動で読み足し）　/　Space 押している間だけ反対側　/　F 切替　/　Z 拡大　/　Enter 境界に設定　/　E 書き出し　/　Esc 閉じる</div>
+    <div class="keys" data-i18n="keys"></div>
   </div>
 </div>
 
@@ -330,26 +335,26 @@
   <div class="mbar">
     <div class="mtitle" id="pTitle">PREVIEW</div>
     <div class="mmeta" id="pMeta">—</div>
-    <div class="mright"><button id="pClose">閉じる</button></div>
+    <div class="mright"><button id="pClose" data-i18n="close"></button></div>
   </div>
   <div class="stage"><video id="pVid" controls loop playsinline></video></div>
   <div class="mctl">
     <div class="grp">
-      <span class="mmeta">再生速度</span>
+      <span class="mmeta" data-i18n="speed"></span>
       <button class="tiny" data-rate="1">1x</button>
       <button class="tiny" data-rate="0.5">0.5x</button>
       <button class="tiny" data-rate="0.25">0.25x</button>
       <button class="tiny" data-rate="0.1">0.1x</button>
     </div>
     <div class="sep"></div>
-    <button id="pSave" class="primary" hidden>この動画を保存する</button>
+    <button id="pSave" class="primary" data-i18n="save" hidden></button>
   </div>
 </div>
 
 <script type="module">
 /* ============================================================
-   SPLICE v6 — ffmpeg.wasm 0.12（single-thread core）
-   file:// では動きません。ローカルサーバー経由で開いてください。
+   Splice v7 — ffmpeg.wasm 0.12 (single-thread core)
+   Does not work from file:// — serve over HTTP.
    ============================================================ */
 const FF_VER='0.12.15', CORE_VER='0.12.10';
 const FF_BASE=`https://unpkg.com/@ffmpeg/ffmpeg@${FF_VER}/dist/esm`;
@@ -358,13 +363,209 @@ const { FFmpeg } = await import(`${FF_BASE}/index.js`);
 
 const WINDOW=8, STEP=8, THUMB_W=640, PREV_LEN=12;
 const $ = s => document.querySelector(s);
+
+/* ============================================================
+   i18n
+   ============================================================ */
+const STR={
+  en:{
+    docTitle:'Splice — stitching bench for AI-generated video clips',
+    tagline:'concatenate · trim boundaries · export bridge frames',
+    langLabel:'日本語',
+    s01:'01 — Load clips',
+    s02:'02 — Order (tap a thumbnail to play the source)',
+    s03:'03 — Head and tail of each clip',
+    s04:'04 — Junctions (concatenated in this order)',
+    s05:'05 — Free comparison',
+    intake:'Pick some mp4 files, or drop them here.<br>They line up in the order you choose; you can reorder later.',
+    pick:'Choose files',
+    sideA:'Side A', sideB:'Side B', tail:'Tail', head:'Head',
+    compare:'Compare these two',
+    pairNote:'Independent of the concat order — put any two clip ends side by side. Bridge PNGs can be exported from here too.',
+    empty:'Nothing loaded yet.',
+    logTitle:'ffmpeg log',
+    frLabel:'Export PNG in full range',
+    frTitle:'Expands TV range to full range on export. Not normally needed.',
+    exportBtn:'Concatenate and review',
+    close:'Close', prevF:'← Prev frame', nextF:'Next frame →',
+    flip:'Compare A ⇄ B', auto:'Auto-flip',
+    setB:'Set this frame as boundary',
+    pngOne:'Export this frame as PNG', pngBoth:'Export both boundary PNGs',
+    keys:'← → step frame (auto-loads past the window)　/　Space hold to show the other side　/　F switch　/　Z zoom　/　Enter set boundary　/　E export　/　Esc close',
+    speed:'Speed', save:'Save this video',
+    zFit:'Fit',
+    keep:'KEEP', cut:'CUT — discarded',
+    del:'Delete', kept:'kept', audioY:'· audio', audioN:'· silent',
+    playSrc:'Play the source clip',
+    clip:'Clip', splice:'Splice',
+    resetTo:n=>`reset to ${n}`,
+    moreLbl:n=>`+${n}<br>frames`,
+    moreCached:n=>`Show ${n} already-loaded frames`,
+    moreFetch:n=>`Extract ${n} more frames`,
+    moreNone:'Nothing more to load',
+    fcount:n=>`${n}f`,
+    aTailLab:(n)=>`A tail · last kept ${n}`,
+    bHeadLab:(n)=>`B head · first kept ${n}`,
+    headLab:'Head', tailLab:'Tail',
+    dropTailA:'Drop from the end of A', dropHeadB:'Drop from the start of B',
+    frames:'frames',
+    playJunction:'Play this junction', inspect:'Inspect closely',
+    clipNote:'Tap a frame to open the viewer.',
+    junctionNote:'The slider maxes out at the number of loaded frames. Use “+frames” at the strip edge to go further.',
+    mismatch:'※ This pair differs in resolution or fps. The preview scales to the A side.',
+    tailWord:'tail', headWord:'head',
+    /* status */
+    stReady:'Ready — load some clips',
+    stFFload:'Loading ffmpeg.wasm… (~30 MB on first run)',
+    stFFdone:'Ready',
+    stRead:(t,n)=>`${t} reading ${n}…`,
+    stAnalyze:(t,n)=>`${t} analysing ${n}…`,
+    stHead:(t,n)=>`${t} extracting head frames of ${n}…`,
+    stTail:(t,n)=>`${t} extracting tail frames of ${n}…`,
+    stFallback:n=>`${n}: falling back to full decode for the tail…`,
+    stLoaded:n=>`${n} clip(s) loaded`,
+    stExtend:(n,e,c)=>`${n}: loading ${c} more frames at the ${e}…`,
+    stExtended:n=>`${n}: loaded`,
+    stShown:(n,c)=>`${n}: showing ${c} frames`,
+    stNoMore:'Nothing more to show (head and tail meet)',
+    stBoundary:(n,f)=>`${n}: boundary set to frame ${f}`,
+    stPngGo:f=>`Exporting frame ${f} as PNG…`,
+    stPngDone:f=>`Frame ${f} exported`,
+    stBridgeA:'Exporting the A side PNG…',
+    stBridgeB:'Exporting the B side PNG…',
+    stBridgeDone:'Exported 2 PNGs + manifest',
+    stPrevMake:s=>`Building the preview for ${s}…`,
+    stPrevPlay:'Playing preview',
+    stPrevNone:'No frames available to preview',
+    stTrim:(i,t,n)=>`(${i}/${t}) trimming ${n}…`,
+    stConcat:'Concatenating…',
+    stConcatDone:'Done. Save it if it looks right.',
+    stNoAudio:'Some clips have no audio — exporting without sound',
+    stTooMuch:n=>`${n}: nothing left after trimming`,
+    stParseFail:n=>`Could not analyse ${n}.`,
+    stFetchFail:(u,s)=>`Failed to fetch ${u} (${s})`,
+    sumLine:(n,j,f,s)=>`${n} clips / ${j} junctions · output ${f}f ≈ ${s}s`,
+    prevTitle:s=>`${s} preview`,
+    prevMeta:(a,b)=>`A side ${a}f + B side ${b}f · junction in the middle`,
+    concatTitle:'Concatenated result',
+    concatMeta:(n,f)=>`${n} clips · ${f}f`,
+    bridgeNote:'Use these two as the first/last frame to generate a bridging clip, then insert it between A and B. The generated bridge will start and end on the images you supplied, so drop one frame at each side after bringing it back.',
+  },
+  ja:{
+    docTitle:'Splice — 生成クリップの繋ぎ台',
+    tagline:'連結 / 境界トリム / 橋フレーム書き出し',
+    langLabel:'English',
+    s01:'01 — クリップを読み込む',
+    s02:'02 — 並び順（サムネで元動画を再生）',
+    s03:'03 — クリップごとの先頭と末尾',
+    s04:'04 — 繋ぎ目（この順で連結されます）',
+    s05:'05 — 自由に見比べる',
+    intake:'mp4 をまとめて選択、またはここにドロップ。<br>選んだ順に並びます（あとで入れ替えられます）。',
+    pick:'ファイルを選ぶ',
+    sideA:'A 側', sideB:'B 側', tail:'末尾', head:'先頭',
+    compare:'この2つを見比べる',
+    pairNote:'連結の順序とは無関係に、任意の2クリップの端どうしを並べて確認できます。橋 PNG もここから書き出せます。',
+    empty:'まだ何も読み込まれていません。',
+    logTitle:'ffmpeg ログ',
+    frLabel:'PNG をフルレンジで書き出す',
+    frTitle:'PNG を tv レンジ→フルレンジに伸ばして書き出します。通常は不要。',
+    exportBtn:'連結して確認する',
+    close:'閉じる', prevF:'← 前のコマ', nextF:'次のコマ →',
+    flip:'A ⇄ B を見比べる', auto:'自動フリップ',
+    setB:'このコマを境界にする',
+    pngOne:'このコマを PNG 書き出し', pngBoth:'前後両端の PNG を書き出し',
+    keys:'← → コマ送り（範囲外は自動で読み足し）　/　Space 押している間だけ反対側　/　F 切替　/　Z 拡大　/　Enter 境界に設定　/　E 書き出し　/　Esc 閉じる',
+    speed:'再生速度', save:'この動画を保存する',
+    zFit:'全体表示',
+    keep:'KEEP 残すコマ', cut:'CUT 捨てるコマ',
+    del:'削除', kept:'残', audioY:'· 音声あり', audioN:'· 無音',
+    playSrc:'元動画を再生',
+    clip:'Clip', splice:'Splice',
+    resetTo:n=>`${n}に戻す`,
+    moreLbl:n=>`＋${n}<br>コマ`,
+    moreCached:n=>`読み込み済み ${n} コマをすぐ表示`,
+    moreFetch:n=>`さらに ${n} コマ抽出`,
+    moreNone:'これ以上ありません',
+    fcount:n=>`${n}コマ`,
+    aTailLab:(n)=>`A 末尾 · 残す最終 ${n}`,
+    bHeadLab:(n)=>`B 先頭 · 残す先頭 ${n}`,
+    headLab:'先頭', tailLab:'末尾',
+    dropTailA:'A の末尾から捨てる', dropHeadB:'B の先頭から捨てる',
+    frames:'フレーム',
+    playJunction:'この繋ぎ目を再生', inspect:'拡大して確認',
+    clipNote:'コマをタップすると拡大ビューアが開きます。',
+    junctionNote:'スライダーの上限は読み込み済みのコマ数です。もっと削りたいときは strip の端の「＋コマ」で範囲を広げてください。',
+    mismatch:'※ このペアは解像度か fps が異なります。プレビューは A 側に合わせて縮尺します。',
+    tailWord:'末尾', headWord:'先頭',
+    stReady:'待機中 — クリップを読み込んでください',
+    stFFload:'ffmpeg.wasm を読み込み中…（初回は 30MB ほど）',
+    stFFdone:'準備完了',
+    stRead:(t,n)=>`${t} ${n} を読み込み中…`,
+    stAnalyze:(t,n)=>`${t} ${n} を解析中…`,
+    stHead:(t,n)=>`${t} ${n} の先頭コマを抽出中…`,
+    stTail:(t,n)=>`${t} ${n} の末尾コマを抽出中…`,
+    stFallback:n=>`${n}: 末尾を通常抽出に切り替えます…`,
+    stLoaded:n=>`${n} クリップを読み込みました`,
+    stExtend:(n,e,c)=>`${n}: ${e}側に ${c} コマ読み足し中…`,
+    stExtended:n=>`${n}: 読み足しました`,
+    stShown:(n,c)=>`${n}: 表示を ${c} コマにしました`,
+    stNoMore:'これ以上ありません（先頭側と末尾側が接しています）',
+    stBoundary:(n,f)=>`${n}: 境界を frame ${f} に設定しました`,
+    stPngGo:f=>`frame ${f} を PNG 書き出し中…`,
+    stPngDone:f=>`frame ${f} を書き出しました`,
+    stBridgeA:'A 側の PNG を書き出し中…',
+    stBridgeB:'B 側の PNG を書き出し中…',
+    stBridgeDone:'PNG 2 枚 + manifest を書き出しました',
+    stPrevMake:s=>`${s} のプレビューを作成中…`,
+    stPrevPlay:'プレビューを再生中',
+    stPrevNone:'プレビューできるフレームがありません',
+    stTrim:(i,t,n)=>`(${i}/${t}) ${n} をトリム中…`,
+    stConcat:'連結中…',
+    stConcatDone:'連結しました。問題なければ保存してください',
+    stNoAudio:'音声のないクリップが混在するため音声なしで出力します',
+    stTooMuch:n=>`${n}: 捨てすぎてフレームが残っていません`,
+    stParseFail:n=>`${n} の解析に失敗しました。`,
+    stFetchFail:(u,s)=>`${u} の取得に失敗しました (${s})`,
+    sumLine:(n,j,f,s)=>`${n} クリップ / ${j} 繋ぎ目 · 出力 ${f}f ≈ ${s}s`,
+    prevTitle:s=>`${s} プレビュー`,
+    prevMeta:(a,b)=>`A 側 ${a}f + B 側 ${b}f · 繋ぎ目は中央`,
+    concatTitle:'連結結果',
+    concatMeta:(n,f)=>`${n} クリップ · ${f}f`,
+    bridgeNote:'この 2 枚を first/last frame として橋クリップを生成し、A と B の間に挿入する。生成された橋の先頭・末尾は渡した PNG と同じ画になるので、戻したあと両端で 1 フレームずつ捨てること。',
+  },
+};
+function detectLang(){
+  try{ const s=localStorage.getItem('splice.lang'); if(s==='ja'||s==='en') return s; }catch{}
+  return (navigator.language||'en').toLowerCase().startsWith('ja') ? 'ja' : 'en';
+}
+let LANG=detectLang();
+const t=(k,...a)=>{ const v=STR[LANG][k]; return typeof v==='function' ? v(...a) : (v ?? k); };
+
+function applyStatic(){
+  document.documentElement.lang=LANG;
+  document.title=t('docTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{ el.innerHTML=t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el=>{ el.title=t(el.dataset.i18nTitle); });
+  $('#langsw').textContent=t('langLabel');
+}
+$('#langsw').addEventListener('click',()=>{
+  LANG = LANG==='ja' ? 'en' : 'ja';
+  try{ localStorage.setItem('splice.lang',LANG); }catch{}
+  applyStatic(); render();
+  if(V.open) drawViewer();
+  setStatus(lastStatus.msg, lastStatus.kind);
+});
+
+/* ============================================================ */
 const statusEl=$('#status'), logEl=$('#log'), progEl=$('#prog');
 let ffmpeg=null, logBuf=[], busy=false, nextId=0;
 const state={clips:[]};
+let lastStatus={msg:'',kind:''};
 
 const pad3=n=>String(n).padStart(3,'0');
 const safeName=s=>s.replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_').slice(0,40);
-function setStatus(m,k=''){ statusEl.textContent=m; statusEl.className='status '+k; }
+function setStatus(m,k=''){ lastStatus={msg:m,kind:k}; statusEl.textContent=m; statusEl.className='status '+k; }
 function setProg(mode,pct){
   progEl.className='prog '+mode;
   progEl.querySelector('.bar').style.width=(mode==='det')?Math.max(0,Math.min(100,pct))+'%':'';
@@ -372,7 +573,7 @@ function setProg(mode,pct){
 function pushLog(l){ logBuf.push(l); logEl.textContent+=l+'\n'; logEl.scrollTop=logEl.scrollHeight; }
 async function toBlobURL(url,type){
   const r=await fetch(url);
-  if(!r.ok) throw new Error(`${url} の取得に失敗しました (${r.status})`);
+  if(!r.ok) throw new Error(t('stFetchFail',url,r.status));
   return URL.createObjectURL(new Blob([await r.blob()],{type}));
 }
 function download(data,filename,mime){
@@ -386,8 +587,7 @@ function download(data,filename,mime){
 /* ---------- ffmpeg ---------- */
 async function ensureFFmpeg(){
   if(ffmpeg) return ffmpeg;
-  setStatus('ffmpeg.wasm を読み込み中…（初回は 30MB ほど）','busy');
-  setProg('indet');
+  setStatus(t('stFFload'),'busy'); setProg('indet');
   const wsrc=await (await fetch(`${FF_BASE}/worker.js`)).text();
   const classWorkerURL=URL.createObjectURL(new Blob(
     [wsrc.replace(/from\s+"\.\//g,`from "${FF_BASE}/`)],{type:'text/javascript'}));
@@ -401,7 +601,7 @@ async function ensureFFmpeg(){
     coreURL: await toBlobURL(`${CORE_BASE}/ffmpeg-core.js`,'text/javascript'),
     wasmURL: await toBlobURL(`${CORE_BASE}/ffmpeg-core.wasm`,'application/wasm'),
   });
-  ffmpeg=ff; setStatus('準備完了'); setProg('idle');
+  ffmpeg=ff; setStatus(t('stFFdone')); setProg('idle');
   return ff;
 }
 async function run(args){ logBuf=[]; pushLog('$ ffmpeg '+args.join(' ')); await ffmpeg.exec(args); return logBuf.join('\n'); }
@@ -434,22 +634,22 @@ async function addFiles(files){
       const file=files[k];
       const tick=`(${k+1}/${files.length})`;
       const id=nextId++, src=`src_${id}.mp4`;
-      setStatus(`${tick} ${file.name} を読み込み中…`,'busy'); setProg('indet');
+      setStatus(t('stRead',tick,file.name),'busy'); setProg('indet');
       await ffmpeg.writeFile(src,new Uint8Array(await file.arrayBuffer()));
-      setStatus(`${tick} ${file.name} を解析中…`,'busy');
+      setStatus(t('stAnalyze',tick,file.name),'busy');
       const info=parseProbe(await run(['-i',src,'-map','0:v:0','-c','copy','-f','null','-']));
-      if(!info.frames||!info.fps) throw new Error(`${file.name} の解析に失敗しました。`);
+      if(!info.frames||!info.fps) throw new Error(t('stParseFail',file.name));
       const clip={ id,src,name:file.name,file, objectURL:URL.createObjectURL(file),
         fps:info.fps, frames:info.frames, w:info.w, h:info.h, dur:info.dur,
         hasAudio:info.hasAudio, headTrim:0, tailTrim:0,
         head:[], tail:[], headShow:0, tailShow:0 };
-      setStatus(`${tick} ${file.name} の先頭コマを抽出中…`,'busy');
+      setStatus(t('stHead',tick,file.name),'busy');
       clip.head=await grabHead(clip); clip.headShow=clip.head.length;
-      setStatus(`${tick} ${file.name} の末尾コマを抽出中…`,'busy');
+      setStatus(t('stTail',tick,file.name),'busy');
       clip.tail=await grabTail(clip); clip.tailShow=clip.tail.length;
       state.clips.push(clip); render();
     }
-    setStatus(`${state.clips.length} クリップを読み込みました`); setProg('idle');
+    setStatus(t('stLoaded',state.clips.length)); setProg('idle');
   }catch(e){ console.error(e); setStatus(e.message||String(e),'err'); setProg('idle'); }
   finally{ busy=false; render(); }
 }
@@ -482,7 +682,7 @@ async function grabTail(clip){
   await run(['-sseof',`-${back}`,'-i',clip.src,'-vf',SC,'-vsync','0','-q:v','3','t_%03d.jpg']);
   let urls=await readJpegs('t_');
   if(!urls.length){
-    setStatus(`${clip.name}: 末尾を通常抽出に切り替えます…`,'busy');
+    setStatus(t('stFallback',clip.name),'busy');
     await run(['-i',clip.src,'-vf',`select=gte(n\\,${clip.frames-w}),${SC}`,'-vsync','0','-q:v','3','t_%03d.jpg']);
     urls=await readJpegs('t_');
   }
@@ -491,20 +691,15 @@ async function grabTail(clip){
   return urls.map((url,i)=>({n:base+i,url}));
 }
 
-/* ============================================================
-   表示範囲の管理
-   head / tail は「読み込み済みの全コマ」、headShow / tailShow は
-   「いま表示しているコマ数」。一度読んだものは捨てないので、
-   縮めてからまた広げるときは再抽出せず即座に戻る。
-   ============================================================ */
-const shownHead = c => c.head.slice(0, c.headShow);
-const shownTail = c => c.tail.slice(c.tail.length - c.tailShow);
-const shownOf   = (c,end) => end==='tail' ? shownTail(c) : shownHead(c);
-const loadRoom  = c => Math.max(0, c.frames - c.head.length - c.tail.length);
-const showCount = (c,end) => end==='tail' ? c.tailShow : c.headShow;
-const loadedCount = (c,end) => end==='tail' ? c.tail.length : c.head.length;
-const canExpand = (c,end) => showCount(c,end) < loadedCount(c,end) || loadRoom(c) > 0;
-const canShrink = (c,end) => showCount(c,end) > WINDOW;
+/* ---------- window management ---------- */
+const shownHead=c=>c.head.slice(0,c.headShow);
+const shownTail=c=>c.tail.slice(c.tail.length-c.tailShow);
+const shownOf=(c,end)=>end==='tail'?shownTail(c):shownHead(c);
+const loadRoom=c=>Math.max(0,c.frames-c.head.length-c.tail.length);
+const showCount=(c,end)=>end==='tail'?c.tailShow:c.headShow;
+const loadedCount=(c,end)=>end==='tail'?c.tail.length:c.head.length;
+const canExpand=(c,end)=>showCount(c,end)<loadedCount(c,end)||loadRoom(c)>0;
+const canShrink=(c,end)=>showCount(c,end)>WINDOW;
 
 function clampAll(c){
   c.headTrim=Math.min(c.headTrim,Math.max(0,c.headShow-1));
@@ -521,52 +716,43 @@ function setShow(c,end,v){
   if(end==='tail') c.tailShow=v2; else c.headShow=v2;
   clampAll(c);
 }
-
 async function expandWindow(clipIdx,end,count=STEP){
   if(busy) return;
   const c=state.clips[clipIdx];
   const want=showCount(c,end)+count;
   const loaded=loadedCount(c,end);
   if(want>loaded){
-    const need=Math.min(want-loaded, loadRoom(c));
-    if(need<=0 && want>loaded){
-      setShow(c,end,loaded); render();
-      setStatus('これ以上ありません（先頭側と末尾側が接しています）');
-      return;
-    }
+    const need=Math.min(want-loaded,loadRoom(c));
+    if(need<=0){ setShow(c,end,loaded); render(); setStatus(t('stNoMore')); return; }
     busy=true; render();
     try{
-      setStatus(`${c.name}: ${end==='head'?'先頭':'末尾'}側に ${need} コマ読み足し中…`,'busy');
+      setStatus(t('stExtend',c.name,end==='head'?t('headWord'):t('tailWord'),need),'busy');
       setProg('indet');
       if(end==='head'){
         const start=c.head.length;
         const urls=await grabRange(c,start,need);
         urls.forEach((url,i)=>c.head.push({n:start+i,url}));
       }else{
-        const first=c.tail[0].n;
-        const start=first-need;
+        const first=c.tail[0].n, start=first-need;
         const urls=await grabRange(c,start,need);
         c.tail=[...urls.map((url,i)=>({n:start+i,url})),...c.tail];
       }
-      setStatus(`${c.name}: 読み足しました`); setProg('idle');
+      setStatus(t('stExtended',c.name)); setProg('idle');
     }catch(e){ console.error(e); setStatus(e.message||String(e),'err'); setProg('idle'); }
     finally{ busy=false; }
   }
-  setShow(c,end,want);
-  render();
-  drawViewer();
+  setShow(c,end,want); render(); drawViewer();
 }
 function shrinkWindow(clipIdx,end,count=STEP){
   const c=state.clips[clipIdx];
   setShow(c,end,Math.max(WINDOW,showCount(c,end)-count));
   render(); drawViewer();
-  setStatus(`${c.name}: 表示を ${showCount(c,end)} コマにしました`);
+  setStatus(t('stShown',c.name,showCount(c,end)));
 }
 function resetWindow(clipIdx,end){
   const c=state.clips[clipIdx];
-  setShow(c,end,WINDOW);
-  render(); drawViewer();
-  setStatus(`${c.name}: 表示を ${WINDOW} コマに戻しました`);
+  setShow(c,end,WINDOW); render(); drawViewer();
+  setStatus(t('stShown',c.name,showCount(c,end)));
 }
 
 /* ---------- render ---------- */
@@ -586,16 +772,16 @@ function render(){
     const kept=c.frames-c.headTrim-c.tailTrim;
     el.innerHTML=`
       <div class="idx">${pad3(i+1)}</div>
-      <img src="${c.head[0]?.url??''}" alt="" data-play="${i}" title="元動画を再生">
+      <img src="${c.head[0]?.url??''}" alt="" data-play="${i}" title="${t('playSrc')}">
       <div class="meta">
         <div class="nm" title="${c.name}">${c.name}</div>
         <div class="fig">${c.frames}f · ${c.fps.toFixed(2)}fps · ${c.w}×${c.h}</div>
-        <div class="fig">残 <span style="color:var(--paper)">${kept}f</span> ${c.hasAudio?'· 音声あり':'· 無音'}</div>
+        <div class="fig">${t('kept')} <span style="color:var(--paper)">${kept}f</span> ${c.hasAudio?t('audioY'):t('audioN')}</div>
       </div>
       <div class="ops">
         <button class="tiny" ${i===0?'disabled':''} data-mv="${i},-1">←</button>
         <button class="tiny" ${i===n-1?'disabled':''} data-mv="${i},1">→</button>
-        <button class="tiny" data-rm="${i}">削除</button>
+        <button class="tiny" data-rm="${i}">${t('del')}</button>
       </div>`;
     rail.appendChild(el);
   });
@@ -608,7 +794,7 @@ function render(){
 
   const totalF=state.clips.reduce((s,c)=>s+(c.frames-c.headTrim-c.tailTrim),0);
   const fps=state.clips[0]?.fps??0;
-  $('#sum').textContent=n?`${n} クリップ / ${Math.max(0,n-1)} 繋ぎ目 · 出力 ${totalF}f ≈ ${fps?(totalF/fps).toFixed(2):'—'}s`:'—';
+  $('#sum').textContent=n?t('sumLine',n,Math.max(0,n-1),totalF,fps?(totalF/fps).toFixed(2):'—'):'—';
 
   if(pendingAnchor){
     const el=document.querySelector(`[data-pid="${pendingAnchor}"] .splice, [data-pid="${pendingAnchor}"] .gap`);
@@ -616,7 +802,6 @@ function render(){
     pendingAnchor=null;
   }
 }
-
 function frameHTML(f,clipIdx,end,cut,edge){
   return `<div class="frame${cut?' cut':''}${edge?' keep-edge':''}"
     data-clip="${clipIdx}" data-end="${end}" data-frame="${f.n}">
@@ -627,16 +812,15 @@ function moreBtn(clipIdx,end){
   const c=state.clips[clipIdx];
   const ok=canExpand(c,end);
   const cached=loadedCount(c,end)-showCount(c,end);
-  return `<button class="loadmore" data-more="${clipIdx},${end}" ${ok?'':'disabled'}
-    title="${ok?(cached>0?`読み込み済み ${cached} コマをすぐ表示`:`さらに ${Math.min(STEP,loadRoom(c))} コマ抽出`):'これ以上ありません'}">＋${STEP}<br>コマ</button>`;
+  const tip = !ok ? t('moreNone') : (cached>0 ? t('moreCached',cached) : t('moreFetch',Math.min(STEP,loadRoom(c))));
+  return `<button class="loadmore" data-more="${clipIdx},${end}" ${ok?'':'disabled'} title="${tip}">${t('moreLbl',STEP)}</button>`;
 }
 function windowCtl(clipIdx,end,label){
   const c=state.clips[clipIdx];
-  return `${label} · ${showCount(c,end)}コマ
+  return `${label} · ${t('fcount',showCount(c,end))}
     <button class="mini" data-less="${clipIdx},${end}" ${canShrink(c,end)?'':'disabled'}>−${STEP}</button>
-    <button class="mini" data-reset="${clipIdx},${end}" ${canShrink(c,end)?'':'disabled'}>${WINDOW}に戻す</button>`;
+    <button class="mini" data-reset="${clipIdx},${end}" ${canShrink(c,end)?'':'disabled'}>${t('resetTo',WINDOW)}</button>`;
 }
-
 function buildClipPanel(i){
   const c=state.clips[i];
   const el=document.createElement('section');
@@ -645,18 +829,17 @@ function buildClipPanel(i){
   const tail=moreBtn(i,'tail')+shownTail(c).map(f=>frameHTML(f,i,'tail',f.n>=c.frames-c.tailTrim,f.n===c.frames-c.tailTrim-1)).join('');
   el.innerHTML=`
     <div class="jhead">
-      <div class="jtitle">Clip ${pad3(i+1)}</div>
+      <div class="jtitle">${t('clip')} ${pad3(i+1)}</div>
       <div class="jpair">${c.name} · ${c.frames}f · ${c.w}×${c.h}</div>
     </div>
     <div class="bench">
-      <div class="side b"><div class="sidelab">${windowCtl(i,'head','先頭')}</div><div class="strip">${head}</div></div>
+      <div class="side b"><div class="sidelab">${windowCtl(i,'head',t('headLab'))}</div><div class="strip">${head}</div></div>
       <div class="gap"></div>
-      <div class="side a"><div class="sidelab">${windowCtl(i,'tail','末尾')}</div><div class="strip">${tail}</div></div>
+      <div class="side a"><div class="sidelab">${windowCtl(i,'tail',t('tailLab'))}</div><div class="strip">${tail}</div></div>
     </div>
-    <div class="note">コマをタップすると拡大ビューアが開きます。</div>`;
+    <div class="note">${t('clipNote')}</div>`;
   return el;
 }
-
 function buildJunction(i){
   const A=state.clips[i], B=state.clips[i+1];
   const el=document.createElement('section');
@@ -667,35 +850,35 @@ function buildJunction(i){
   const mismatch=(A.w!==B.w||A.h!==B.h||Math.abs(A.fps-B.fps)>0.01);
   el.innerHTML=`
     <div class="jhead">
-      <div class="jtitle">Splice ${pad3(i+1)}</div>
-      <div class="jpair"><b class="an">${A.name}</b> の末尾 → <b class="bn">${B.name}</b> の先頭</div>
+      <div class="jtitle">${t('splice')} ${pad3(i+1)}</div>
+      <div class="jpair"><b class="an">${A.name}</b> → <b class="bn">${B.name}</b></div>
     </div>
     <div class="bench">
       <div class="side a">
-        <div class="sidelab">${windowCtl(i,'tail',`A 末尾 · 残す最終 ${A.frames-A.tailTrim-1}`)}</div>
+        <div class="sidelab">${windowCtl(i,'tail',t('aTailLab',A.frames-A.tailTrim-1))}</div>
         <div class="strip">${aF}</div>
       </div>
       <div class="splice"><div class="bar"></div><div class="tape">SPLICE</div></div>
       <div class="side b">
-        <div class="sidelab">${windowCtl(i+1,'head',`B 先頭 · 残す先頭 ${B.headTrim}`)}</div>
+        <div class="sidelab">${windowCtl(i+1,'head',t('bHeadLab',B.headTrim))}</div>
         <div class="strip">${bF}</div>
       </div>
     </div>
     <div class="ctl">
       <div class="knob a">
-        <label>A の末尾から捨てる<span class="val">${A.tailTrim} フレーム</span></label>
+        <label>${t('dropTailA')}<span class="val">${A.tailTrim} ${t('frames')}</span></label>
         <input type="range" min="0" max="${Math.max(1,A.tailShow-1)}" value="${A.tailTrim}" data-trim="tail,${i}">
       </div>
       <div class="knob b">
-        <label>B の先頭から捨てる<span class="val">${B.headTrim} フレーム</span></label>
+        <label>${t('dropHeadB')}<span class="val">${B.headTrim} ${t('frames')}</span></label>
         <input type="range" min="0" max="${Math.max(1,B.headShow-1)}" value="${B.headTrim}" data-trim="head,${i+1}">
       </div>
       <div class="jacts">
-        <button data-prev="${i}">この繋ぎ目を再生</button>
-        <button data-zoom="${i}">拡大して確認</button>
+        <button data-prev="${i}">${t('playJunction')}</button>
+        <button data-zoom="${i}">${t('inspect')}</button>
       </div>
     </div>
-    ${mismatch?'<div class="note"><span style="color:var(--a)">※ このペアは解像度か fps が異なります。プレビューは A 側に合わせて縮尺します。</span></div>':''}`;
+    <div class="note">${t('junctionNote')}${mismatch?`<br><span style="color:var(--a)">${t('mismatch')}</span>`:''}</div>`;
   return el;
 }
 
@@ -719,8 +902,8 @@ $('#btnPair').addEventListener('click',()=>{
 
 /* ---------- events ---------- */
 document.addEventListener('input',e=>{
-  const t=e.target.dataset.trim; if(!t) return;
-  const [side,idx]=t.split(',');
+  const tr=e.target.dataset.trim; if(!tr) return;
+  const [side,idx]=tr.split(',');
   const c=state.clips[+idx];
   if(side==='tail') c.tailTrim=+e.target.value; else c.headTrim=+e.target.value;
   render();
@@ -794,9 +977,7 @@ intake.addEventListener('drop',e=>{
    frame viewer
    ============================================================ */
 const ZOOMS=['fit',1,2];
-const ZLABEL={fit:'全体表示','1':'100%','2':'200%'};
 const V={open:false,A:null,B:null,side:'a',held:false,auto:null,zi:0};
-
 const listOf=ref=>shownOf(state.clips[ref.clip],ref.end);
 const frameOf=ref=>listOf(ref).find(f=>f.n===ref.n);
 const hasB=()=>!!V.B;
@@ -817,7 +998,7 @@ function closeViewer(){
 }
 function applyZoom(){
   const z=ZOOMS[V.zi], plate=$('#vPlate'), img=$('#vImgA');
-  $('#vZoom').textContent=ZLABEL[String(z)];
+  $('#vZoom').textContent = z==='fit' ? t('zFit') : (z*100)+'%';
   if(z==='fit'){
     plate.classList.add('fit'); plate.classList.remove('zoom');
     plate.style.width=''; plate.style.height='';
@@ -837,12 +1018,13 @@ function drawViewer(){
   ia.classList.toggle('hide',!sa);
   ib.classList.toggle('hide',sa||!hasB());
   const ref=curRef(), c=state.clips[ref.clip];
-  $('#vSide').textContent=hasB()?`${sa?'A':'B'} — ${ref.end==='tail'?'末尾':'先頭'}`:`Clip ${pad3(ref.clip+1)} — ${ref.end==='tail'?'末尾':'先頭'}`;
+  const endWord = ref.end==='tail'?t('tailWord'):t('headWord');
+  $('#vSide').textContent=hasB()?`${sa?'A':'B'} — ${endWord}`:`${t('clip')} ${pad3(ref.clip+1)} — ${endWord}`;
   $('#vSide').className='mtitle '+(sa?'a':'b');
   $('#vMeta').textContent=`${c.name} · frame ${ref.n} / ${c.frames-1}`;
   const isCut = ref.end==='tail' ? (ref.n>=c.frames-c.tailTrim) : (ref.n<c.headTrim);
   const chip=$('#vChip');
-  chip.textContent=isCut?'CUT 捨てるコマ':'KEEP 残すコマ';
+  chip.textContent=isCut?t('cut'):t('keep');
   chip.className='chip '+(isCut?'cut':'keep');
   applyZoom();
 }
@@ -853,13 +1035,12 @@ async function stepViewer(d){
   if(target<0||target>c.frames-1) return;
   let ns=listOf(ref).map(f=>f.n);
   if(target<ns[0]||target>ns[ns.length-1]){
-    if(!canExpand(c,ref.end)){ setStatus('これ以上は表示できません'); return; }
+    if(!canExpand(c,ref.end)){ setStatus(t('stNoMore')); return; }
     await expandWindow(ref.clip,ref.end);
     ns=listOf(ref).map(f=>f.n);
     if(target<ns[0]||target>ns[ns.length-1]) return;
   }
-  ref.n=target;
-  drawViewer();
+  ref.n=target; drawViewer();
 }
 function flipSide(){ if(!hasB()) return; V.side=V.side==='a'?'b':'a'; drawViewer(); }
 function startAuto(){
@@ -879,7 +1060,7 @@ function setBoundary(){
   const c=state.clips[ref.clip];
   if(ref.end==='tail') c.tailTrim=c.frames-1-ref.n; else c.headTrim=ref.n;
   render(); drawViewer();
-  setStatus(`${c.name}: 境界を frame ${ref.n} に設定しました`);
+  setStatus(t('stBoundary',c.name,ref.n));
 }
 function cycleZoom(){ V.zi=(V.zi+1)%ZOOMS.length; applyZoom(); }
 
@@ -948,8 +1129,9 @@ async function previewJunction(j){
     const A=state.clips[j], B=state.clips[j+1];
     const aEnd=A.frames-A.tailTrim, aStart=Math.max(0,aEnd-PREV_LEN);
     const bStart=B.headTrim, bEnd=Math.min(B.frames,bStart+PREV_LEN);
-    if(aEnd<=aStart||bEnd<=bStart) throw new Error('プレビューできるフレームがありません');
-    setStatus(`Splice ${pad3(j+1)} のプレビューを作成中…`,'busy'); setProg('indet');
+    if(aEnd<=aStart||bEnd<=bStart) throw new Error(t('stPrevNone'));
+    const tag=`${t('splice')} ${pad3(j+1)}`;
+    setStatus(t('stPrevMake',tag),'busy'); setProg('indet');
     const W=A.w,H=A.h;
     const fc=
       `[0:v]trim=start_frame=${aStart}:end_frame=${aEnd},setpts=PTS-STARTPTS,scale=${W}:${H},setsar=1[a];`+
@@ -961,9 +1143,8 @@ async function previewJunction(j){
     const data=await ffmpeg.readFile('prev.mp4');
     try{ await ffmpeg.deleteFile('prev.mp4'); }catch{}
     playerBlobURL=URL.createObjectURL(new Blob([data.buffer??data],{type:'video/mp4'}));
-    openPlayer(playerBlobURL,`Splice ${pad3(j+1)} プレビュー`,
-      `A 側 ${aEnd-aStart}f + B 側 ${bEnd-bStart}f · 繋ぎ目は中央`,null);
-    setStatus('プレビューを再生中'); setProg('idle');
+    openPlayer(playerBlobURL,t('prevTitle',tag),t('prevMeta',aEnd-aStart,bEnd-bStart),null);
+    setStatus(t('stPrevPlay')); setProg('idle');
   }catch(e){ console.error(e); setStatus(e.message||String(e),'err'); setProg('idle'); }
   finally{ busy=false; render(); }
 }
@@ -982,9 +1163,9 @@ async function exportPNG(clip,frameIdx){
   if(busy) return;
   busy=true;
   try{
-    setStatus(`frame ${frameIdx} を PNG 書き出し中…`,'busy'); setProg('indet');
+    setStatus(t('stPngGo',frameIdx),'busy'); setProg('indet');
     download(await grabPNG(clip,frameIdx),`${safeName(clip.name)}_f${pad3(frameIdx)}.png`,'image/png');
-    setStatus(`frame ${frameIdx} を書き出しました`); setProg('idle');
+    setStatus(t('stPngDone',frameIdx)); setProg('idle');
   }catch(e){ setStatus(e.message||String(e),'err'); setProg('idle'); }
   finally{ busy=false; }
 }
@@ -994,19 +1175,19 @@ async function exportBridge(refA,refB){
   try{
     const A=state.clips[refA.clip], B=state.clips[refB.clip];
     const tag=`bridge_${safeName(A.name)}_${safeName(B.name)}`.slice(0,60);
-    setStatus('A 側の PNG を書き出し中…','busy'); setProg('indet');
+    setStatus(t('stBridgeA'),'busy'); setProg('indet');
     download(await grabPNG(A,refA.n),`${tag}_A_f${pad3(refA.n)}.png`,'image/png');
-    setStatus('B 側の PNG を書き出し中…','busy');
+    setStatus(t('stBridgeB'),'busy');
     download(await grabPNG(B,refB.n),`${tag}_B_f${pad3(refB.n)}.png`,'image/png');
     const manifest={
       bridge_id:tag, created:new Date().toISOString(),
-      note:'この 2 枚を first/last frame として橋クリップを生成し、A と B の間に挿入する。生成された橋の先頭・末尾は渡した PNG と同じ画になるので、戻したあと両端で 1 フレームずつ捨てること。',
+      note:t('bridgeNote'),
       from:{clip:A.name,end:refA.end,frame:refA.n,total_frames:A.frames,fps:A.fps,size:[A.w,A.h]},
       to:{clip:B.name,end:refB.end,frame:refB.n,total_frames:B.frames,fps:B.fps,size:[B.w,B.h]},
       full_range_png:$('#fullrange').checked,
     };
     download(JSON.stringify(manifest,null,2),`${tag}_manifest.json`,'application/json');
-    setStatus('PNG 2 枚 + manifest を書き出しました'); setProg('idle');
+    setStatus(t('stBridgeDone')); setProg('idle');
   }catch(e){ setStatus(e.message||String(e),'err'); setProg('idle'); }
   finally{ busy=false; }
 }
@@ -1019,13 +1200,13 @@ $('#btnExport').addEventListener('click',async()=>{
     const clips=state.clips;
     const anyNoAudio=clips.some(c=>!c.hasAudio);
     const useAudio=!anyNoAudio;
-    if(anyNoAudio&&clips.some(c=>c.hasAudio)) setStatus('音声のないクリップが混在するため音声なしで出力します','busy');
+    if(anyNoAudio&&clips.some(c=>c.hasAudio)) setStatus(t('stNoAudio'),'busy');
     const segs=[];
     for(let i=0;i<clips.length;i++){
       const c=clips[i];
       const a=c.headTrim, b=c.frames-c.tailTrim;
-      if(b<=a) throw new Error(`${c.name}: 捨てすぎてフレームが残っていません`);
-      setStatus(`(${i+1}/${clips.length}) ${c.name} をトリム中…`,'busy'); setProg('det',0);
+      if(b<=a) throw new Error(t('stTooMuch',c.name));
+      setStatus(t('stTrim',i+1,clips.length,c.name),'busy'); setProg('det',0);
       const seg=`seg_${pad3(i)}.mp4`;
       const args=['-i',c.src,'-vf',`trim=start_frame=${a}:end_frame=${b},setpts=PTS-STARTPTS`];
       if(useAudio) args.push('-af',`atrim=start=${(a/c.fps).toFixed(6)}:end=${(b/c.fps).toFixed(6)},asetpts=PTS-STARTPTS`);
@@ -1037,7 +1218,7 @@ $('#btnExport').addEventListener('click',async()=>{
       args.push(seg);
       await run(args); segs.push(seg);
     }
-    setStatus('連結中…','busy'); setProg('indet');
+    setStatus(t('stConcat'),'busy'); setProg('indet');
     await ffmpeg.writeFile('list.txt',new TextEncoder().encode(segs.map(s=>`file '${s}'`).join('\n')+'\n'));
     await run(['-f','concat','-safe','0','-i','list.txt','-c','copy','-movflags','+faststart','spliced.mp4']);
     const out=await ffmpeg.readFile('spliced.mp4');
@@ -1046,14 +1227,15 @@ $('#btnExport').addEventListener('click',async()=>{
     try{ await ffmpeg.deleteFile('list.txt'); }catch{}
     playerBlobURL=URL.createObjectURL(new Blob([out.buffer??out],{type:'video/mp4'}));
     const totalF=clips.reduce((s,c)=>s+(c.frames-c.headTrim-c.tailTrim),0);
-    openPlayer(playerBlobURL,'連結結果',`${clips.length} クリップ · ${totalF}f`,out,`spliced_${Date.now()}.mp4`);
-    setStatus('連結しました。問題なければ保存してください'); setProg('idle');
+    openPlayer(playerBlobURL,t('concatTitle'),t('concatMeta',clips.length,totalF),out,`spliced_${Date.now()}.mp4`);
+    setStatus(t('stConcatDone')); setProg('idle');
   }catch(e){ console.error(e); setStatus(e.message||String(e),'err'); setProg('idle'); }
   finally{ busy=false; render(); }
 });
 
+applyStatic();
 render();
-setStatus('待機中 — クリップを読み込んでください');
+setStatus(t('stReady'));
 </script>
 </body>
 </html>
